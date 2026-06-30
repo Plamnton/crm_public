@@ -1,0 +1,10 @@
+.git
+.gitignore
+.idea
+.m2
+target
+.env
+docs
+data
+README.md
+render.yaml

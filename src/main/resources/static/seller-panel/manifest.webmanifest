@@ -1,0 +1,18 @@
+{
+  "name": "CRM Ventas",
+  "short_name": "CRM Ventas",
+  "description": "Panel comercial para vendedores, leads y conversaciones.",
+  "start_url": "/seller-panel/",
+  "scope": "/seller-panel/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#102a43",
+  "icons": [
+    {
+      "src": "/seller-panel/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

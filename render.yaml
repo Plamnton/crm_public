@@ -1,0 +1,63 @@
+databases:
+  - name: crm-db
+    plan: basic-256mb
+    databaseName: crm
+    user: crm
+
+services:
+  - type: web
+    name: crm-app
+    runtime: docker
+    plan: starter
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: APP_PERSISTENCE_MODE
+        value: db
+      - key: DB_HOST
+        fromDatabase:
+          name: crm-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: crm-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: crm-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: crm-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: crm-db
+          property: password
+      - key: DB_SSL_MODE
+        value: require
+      - key: CHATWOOT_ENABLED
+        value: true
+      - key: CHATWOOT_BASE_URL
+        sync: false
+      - key: CHATWOOT_API_TOKEN
+        sync: false
+      - key: CHATWOOT_ACCOUNT_ID
+        sync: false
+      - key: CHATWOOT_INBOX_ID
+        sync: false
+      - key: CHATWOOT_INBOX_NAME
+        value: api
+      - key: APP_MESSAGING_PROVIDER
+        value: twilio
+      - key: APP_PUBLIC_BASE_URL
+        sync: false
+      - key: TWILIO_ENABLED
+        value: true
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_WHATSAPP_FROM
+        sync: false
+      - key: TWILIO_DEFAULT_COUNTRY_CODE
+        value: +598

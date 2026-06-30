@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!--
+      Estructura principal del panel vendedor.
+
+      El JavaScript trabaja sobre este HTML "vanilla":
+      - authGate: pantalla de acceso / registro
+      - sellerApp: aplicación principal una vez autenticado
+      - conversationList: columna izquierda con oportunidades
+      - detailContent: columna derecha con detalle, presupuesto y chat
+    -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#102a43" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="CRM Ventas" />
+    <title>Panel comercial CRM</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles.css?v=6" />
+  </head>
+  <body>
+    <!-- Portón de autenticación. Se muestra solo si no hay sesión abierta. -->
+    <div id="authGate" class="auth-shell">
+      <div class="auth-card card">
+        <p class="eyebrow">Acceso seguro</p>
+        <h1 id="authTitle">Bandeja de ventas</h1>
+        <p id="authSubtitle" class="auth-copy auth-subtitle">
+          Ingresá con tu usuario para ver y gestionar tus oportunidades.
+        </p>
+        <div id="authStatus" class="auth-status">Necesitás iniciar sesión</div>
+        <div id="authError" class="auth-error hidden" aria-live="polite"></div>
+        <div class="auth-actions-inline auth-tabs">
+          <button
+            id="showLoginButton"
+            class="button button-primary"
+            type="button"
+          >
+            Ingresar
+          </button>
+          <button
+            id="showRegisterButton"
+            class="button button-secondary"
+            type="button"
+          >
+            Registrarse
+          </button>
+        </div>
+        <section id="loginSection" class="auth-section">
+          <form id="loginForm" class="quote-form auth-form">
+            <div class="form-grid">
+              <label
+                >Email
+                <input name="email" type="email" required />
+              </label>
+              <div class="password-field">
+                <label>Contraseña</label>
+                <div class="password-input-wrap">
+                  <input
+                    name="password"
+                    type="password"
+                    minlength="8"
+                    required
+                  />
+                  <button
+                    class="password-toggle"
+                    type="button"
+                    data-password-toggle
+                    aria-label="Mostrar contraseña"
+                  ></button>
+                </div>
+              </div>
+            </div>
+            <button class="button button-primary" type="submit">
+              Ingresar
+            </button>
+          </form>
+        </section>
+
+        <section id="registerSection" class="auth-section hidden">
+          <form id="registerForm" class="quote-form auth-form">
+            <div class="form-grid">
+              <label
+                >Nombre completo
+                <input name="fullName" required />
+              </label>
+              <label
+                >Email
+                <input name="email" type="email" required />
+              </label>
+              <div class="password-field">
+                <label>Contraseña</label>
+                <div class="password-input-wrap">
+                  <input
+                    name="password"
+                    type="password"
+                    minlength="8"
+                    required
+                  />
+                  <button
+                    class="password-toggle"
+                    type="button"
+                    data-password-toggle
+                    aria-label="Mostrar contraseña"
+                  ></button>
+                </div>
+              </div>
+            </div>
+            <button class="button button-primary" type="submit">
+              Registrarse
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <!-- Aplicación principal del vendedor. Permanece oculta hasta iniciar sesión. -->
+    <div id="sellerApp" class="app-shell hidden">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Panel comercial</p>
+          <h1>Bandeja de ventas</h1>
+          <p class="hero-copy">
+            Revisá oportunidades, actualizá presupuestos y respondé
+            conversaciones desde un solo lugar.
+          </p>
+        </div>
+        <div class="hero-actions user-panel">
+          <div class="user-badge">
+            <strong id="currentUserName">-</strong>
+            <span id="currentUserRole">-</span>
+          </div>
+          <button
+            id="refreshButton"
+            class="button button-primary"
+            type="button"
+          >
+            Actualizar
+          </button>
+          <button
+            id="logoutButton"
+            class="button button-secondary"
+            type="button"
+          >
+            Cerrar sesión
+          </button>
+          <button
+            id="deleteAccountButton"
+            class="button button-secondary"
+            type="button"
+          >
+            Eliminar mi cuenta
+          </button>
+        </div>
+      </header>
+
+      <section id="adminSection" class="toolbar card hidden">
+        <!-- Este bloque solo aparece para usuarios ADMIN. -->
+        <div class="admin-grid">
+          <article class="summary-card admin-card admin-card-invitations">
+            <div class="form-heading">
+              <div>
+                <p class="section-kicker">Administrador</p>
+                <h3>Invitar usuarios</h3>
+              </div>
+            </div>
+
+            <div class="admin-invite-layout">
+              <form id="invitationForm" class="quote-form">
+                <div class="form-grid">
+                  <label
+                    >Email
+                    <input name="email" type="email" required />
+                  </label>
+                  <label
+                    >Rol
+                    <select name="role">
+                      <option value="JUNIOR">Junior</option>
+                      <option value="SENIOR">Senior</option>
+                      <option value="ADMIN">Administrador</option>
+                    </select>
+                  </label>
+                </div>
+                <button class="button button-primary" type="submit">
+                  Enviar invitación
+                </button>
+              </form>
+
+              <aside class="admin-invitations">
+                <h4>Invitaciones pendientes</h4>
+                <div
+                  id="invitationList"
+                  class="message-list compact-list"
+                ></div>
+              </aside>
+            </div>
+          </article>
+
+          <article class="summary-card admin-card admin-card-users">
+            <div class="form-heading">
+              <div>
+                <p class="section-kicker">Administrador</p>
+                <h3>Usuarios registrados</h3>
+              </div>
+            </div>
+            <div id="userList" class="message-list compact-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="toolbar card">
+        <div class="filters">
+          <div>
+            <label for="statusFilter">Estado</label>
+            <select id="statusFilter">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div>
+            <label for="urgencyFilter">Urgencia</label>
+            <select id="urgencyFilter">
+              <option value="">Todas</option>
+            </select>
+          </div>
+          <div id="roleFilterGroup">
+            <label for="roleFilter">Rol</label>
+            <select id="roleFilter">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div>
+            <label for="responseFilter">Respuesta</label>
+            <select id="responseFilter">
+              <option value="">Todas</option>
+              <option value="responded">Respondidas</option>
+              <option value="pending">Sin responder</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <main class="workspace">
+        <!-- Columna izquierda: lista y filtros visuales de oportunidades. -->
+        <section class="card conversations-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Listado</p>
+              <h2>Conversaciones</h2>
+            </div>
+            <span id="leadCount" class="counter">0 oportunidades</span>
+          </div>
+          <div id="conversationList" class="conversation-list"></div>
+        </section>
+
+        <!-- Columna derecha: detalle comercial, formulario editable y chat. -->
+        <section class="card detail-panel">
+          <div id="detailEmpty" class="empty-state">
+            <h2>Seleccioná una conversación</h2>
+            <p>
+              Acá vas a ver la información extraída, vas a poder responder y
+              actualizar el presupuesto.
+            </p>
+          </div>
+
+          <div id="detailContent" class="detail-content hidden">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Detalle</p>
+                <h2 id="detailTitle">Oportunidad</h2>
+              </div>
+              <div class="detail-actions">
+                <button
+                  id="backToLeadsButton"
+                  class="button button-secondary mobile-only-inline"
+                  type="button"
+                >
+                  Volver a leads
+                </button>
+                <button
+                  id="deleteLeadButton"
+                  class="button button-secondary hidden"
+                  type="button"
+                >
+                  Eliminar oportunidad
+                </button>
+                <button
+                  id="claimLeadButton"
+                  class="button button-primary hidden"
+                  type="button"
+                >
+                  Tomar chat
+                </button>
+                <button
+                  id="releaseLeadButton"
+                  class="button button-secondary hidden"
+                  type="button"
+                >
+                  Liberar chat
+                </button>
+                <button
+                  id="downloadPdfButton"
+                  class="button button-secondary"
+                  type="button"
+                >
+                  Ver PDF
+                </button>
+              </div>
+            </div>
+
+            <div class="detail-tabs">
+              <button
+                id="detailsTabButton"
+                class="button button-primary button-tab"
+                type="button"
+              >
+                Detalles
+              </button>
+              <button
+                id="chatTabButton"
+                class="button button-secondary button-tab"
+                type="button"
+              >
+                Chat
+              </button>
+            </div>
+
+            <div
+              id="detailFlags"
+              class="detail-tab-section detail-tab-details"
+            ></div>
+
+            <section
+              id="assignmentSection"
+              class="form-section hidden detail-tab-section detail-tab-details"
+            >
+              <div class="form-heading">
+                <div>
+                  <p class="section-kicker">Asignación</p>
+                  <h3>Asignación</h3>
+                </div>
+              </div>
+              <div class="assignment-controls">
+                <label
+                  >Asignar a
+                  <select id="assignUserSelect"></select>
+                </label>
+                <button
+                  id="assignLeadButton"
+                  class="button button-primary"
+                  type="button"
+                >
+                  Asignar
+                </button>
+              </div>
+            </section>
+
+            <section
+              class="form-section detail-tab-section detail-tab-chat hidden"
+            >
+              <div class="chat-shell">
+                <div class="chat-phone">
+                  <div class="chat-phone-header">
+                    <div class="chat-contact-block">
+                      <p class="section-kicker">Conversación</p>
+                      <h3 id="chatContactName">Contacto</h3>
+                      <p id="chatContactPhone" class="chat-contact-meta">-</p>
+                    </div>
+                    <span class="chat-phone-status">En línea</span>
+                  </div>
+                  <div id="chatDiagnosticBox" class="chat-diagnostic hidden"></div>
+                  <div id="messagesList" class="message-list chat-thread"></div>
+                  <section class="chat-composer chat-pane-glass">
+                    <div class="form-heading">
+                      <div>
+                        <p class="section-kicker">Respuesta</p>
+                        <h3>Escribí un mensaje</h3>
+                      </div>
+                    </div>
+                    <label
+                      >Mensaje
+                      <div class="chat-input-wrap">
+                        <textarea
+                          id="replyContent"
+                          rows="5"
+                          placeholder="Elegí una plantilla para iniciar la conversación"
+                        ></textarea>
+                        <button
+                          id="sendReplyButton"
+                          class="button button-primary chat-send-button"
+                          type="button"
+                        >
+                          Enviar
+                        </button>
+                      </div>
+                    </label>
+                    <button
+                      id="sendPdfToChatButton"
+                      class="button button-secondary chat-pdf-button"
+                      type="button"
+                    >
+                      Enviar PDF al chat
+                    </button>
+                  </section>
+                </div>
+
+                <aside class="chat-sidebar">
+                  <section class="chat-pane chat-pane-glass">
+                    <div class="form-heading">
+                      <div>
+                        <p class="section-kicker">Plantillas</p>
+                        <h3>Mensajes guardados</h3>
+                      </div>
+                    </div>
+                    <form id="templateForm" class="template-form">
+                      <label
+                        >Nombre
+                        <input
+                          id="templateName"
+                          type="text"
+                          maxlength="40"
+                          placeholder="Seguimiento inicial"
+                        />
+                      </label>
+                      <label
+                        >Mensaje
+                        <textarea
+                          id="templateBody"
+                          rows="3"
+                          placeholder="Escribí un mensaje que quieras reutilizar"
+                        ></textarea>
+                      </label>
+                      <button
+                        id="saveTemplateButton"
+                        class="button button-secondary"
+                        type="submit"
+                      >
+                        Guardar plantilla
+                      </button>
+                    </form>
+                    <div id="templateList" class="template-list"></div>
+                  </section>
+                </aside>
+              </div>
+            </section>
+
+            <section class="form-section detail-tab-section detail-tab-details">
+              <div class="form-heading">
+                <div>
+                  <p class="section-kicker">PDF</p>
+                  <h3>Editar presupuesto para el PDF</h3>
+                </div>
+                <button
+                  id="saveQuoteButton"
+                  class="button button-primary"
+                  type="button"
+                >
+                  Guardar cambios
+                </button>
+              </div>
+
+              <article
+                id="webQuoteDetailsSection"
+                class="summary-card detail-tab-section detail-tab-details hidden"
+                style="margin-bottom: 18px"
+              >
+                <h3>Datos que llegaron del formulario</h3>
+                <dl id="webQuoteDetailsList" class="meta-list"></dl>
+              </article>
+
+              <div class="pdf-editor-shell">
+                <form id="quoteForm" class="quote-form">
+                  <div class="form-grid">
+                    <label
+                      >Producto
+                      <input name="productName" required />
+                    </label>
+                    <label
+                      >Tipo de proyecto
+                      <input name="projectType" />
+                    </label>
+                    <label
+                      >Ubicación
+                      <input name="location" />
+                    </label>
+                    <label
+                      >Metros cuadrados
+                      <input name="squareMeters" type="number" min="0" />
+                    </label>
+                    <label
+                      >Flete
+                      <input name="freight" type="number" step="0.01" min="0" />
+                    </label>
+                    <label
+                      >Moneda
+                      <input name="currency" value="USD" />
+                    </label>
+                    <label
+                      >Descuento
+                      <input
+                        name="discount"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                      />
+                    </label>
+                  </div>
+                  <label
+                    >Notas para el presupuesto
+                    <textarea name="notes" rows="4"></textarea>
+                  </label>
+
+                  <div class="items-block">
+                    <div class="items-header">
+                      <h4>Ítems del presupuesto</h4>
+                      <button
+                        id="addItemButton"
+                        class="button button-ghost"
+                        type="button"
+                      >
+                        Agregar ítem
+                      </button>
+                    </div>
+                    <div id="itemsContainer" class="items-container"></div>
+                  </div>
+                </form>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+      <div id="toast" class="toast hidden"></div>
+    </div>
+    <script src="app.js?v=6"></script>
+  </body>
+</html>

@@ -1,0 +1,67 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: chatwoot-crm-backend
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:postgres}?sslmode=${DB_SSL_MODE:disable}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: ${APP_SESSION_TIMEOUT:30d}
+      cookie:
+        http-only: true
+        same-site: lax
+        max-age: ${APP_SESSION_COOKIE_MAX_AGE:30d}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+chatwoot:
+  base-url: ${CHATWOOT_BASE_URL:http://localhost:3000}
+  api-token: ${CHATWOOT_API_TOKEN:}
+  enabled: ${CHATWOOT_ENABLED:false}
+  inbox-name: ${CHATWOOT_INBOX_NAME:whatsapp}
+  account-id: ${CHATWOOT_ACCOUNT_ID:0}
+  inbox-id: ${CHATWOOT_INBOX_ID:0}
+
+app:
+  public-base-url: ${APP_PUBLIC_BASE_URL:}
+  messaging:
+    provider: ${APP_MESSAGING_PROVIDER:chatwoot}
+  persistence:
+    mode: ${APP_PERSISTENCE_MODE:file}
+  auth:
+    storage:
+      users-file: ${APP_AUTH_USERS_FILE:./data/users.json}
+      invitations-file: ${APP_AUTH_INVITATIONS_FILE:./data/invitations.json}
+
+quote:
+  branding:
+    company-name: ${QUOTE_BRANDING_COMPANY_NAME:}
+    tax-id: ${QUOTE_BRANDING_TAX_ID:}
+    contact-phone: ${QUOTE_BRANDING_CONTACT_PHONE:}
+    contact-email: ${QUOTE_BRANDING_CONTACT_EMAIL:}
+    footer-line: ${QUOTE_BRANDING_FOOTER_LINE:}
+    validity-days: ${QUOTE_BRANDING_VALIDITY_DAYS:30}
+
+twilio:
+  enabled: ${TWILIO_ENABLED:false}
+  account-sid: ${TWILIO_ACCOUNT_SID:}
+  auth-token: ${TWILIO_AUTH_TOKEN:}
+  whatsapp-from: ${TWILIO_WHATSAPP_FROM:}
+  default-country-code: ${TWILIO_DEFAULT_COUNTRY_CODE:}
+  api-base-url: ${TWILIO_API_BASE_URL:https://api.twilio.com}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
